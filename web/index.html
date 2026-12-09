@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pesca MdP</title>
+<meta name="description" content="Dónde y cuándo pescar en Mar del Plata: puntaje por spot, marea y viento.">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#fbf8f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pesca MdP">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main class="app">
+  <header class="barra">
+    <div class="marca">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-4 8-6 13-3l6-3v12l-6-3c-5 3-10 1-13-3z"/><path d="M7 11v.5"/></svg>
+      <span>PESCA MDP</span>
+    </div>
+    <button type="button" id="compartir" class="redondo" aria-label="Compartir pronóstico">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>
+    </button>
+  </header>
+
+  <section class="saludo">
+    <p id="saludo" class="saludo-grande">¡hola!</p>
+    <p id="fecha" class="sub"></p>
+    <p id="aviso" class="aviso" hidden></p>
+  </section>
+
+  <div id="dias" class="pivote" role="group" aria-label="Día"></div>
+
+  <section id="hero" class="hero" aria-live="polite">
+    <p class="cargando">Cargando el pronóstico…</p>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-cuando">
+    <h2 id="t-cuando">¿cuándo?</h2>
+    <p class="sub">El mejor spot en cada momento del día.</p>
+    <div id="franjas" class="franjas" role="group" aria-label="Momento del día"></div>
+    <div id="marea" class="tarjeta"></div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-donde">
+    <h2 id="t-donde">¿dónde?</h2>
+    <p id="donde-sub" class="sub"></p>
+    <div id="mapa" class="mapa" role="region" aria-label="Mapa de spots"></div>
+  </section>
+
+  <section class="seccion" aria-labelledby="t-spots">
+    <h2 id="t-spots">los spots</h2>
+    <p id="spots-sub" class="sub"></p>
+    <p id="anuncio" class="sr" aria-live="polite"></p>
+    <div id="spots" class="lista"></div>
+  </section>
+
+  <section id="cuenta" class="seccion" aria-labelledby="t-cuenta">
+    <h2 id="t-cuenta">¿cómo lo calculamos?</h2>
+    <div id="cuenta-cuerpo"></div>
+  </section>
+
+  <footer id="pie" class="pie"></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
