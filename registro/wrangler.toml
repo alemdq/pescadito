@@ -1,0 +1,13 @@
+name = "pesca-mdp-registro"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Dirección de la web (la que muestra GitHub en Settings → Pages), sin la barra final.
+# Solo desde ahí se aceptan respuestas.
+ORIGEN_PERMITIDO = "https://alemdq.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pesca-mdp"
+database_id = "PEGAR-ACA-EL-ID-QUE-DA-wrangler-d1-create"

@@ -6,12 +6,13 @@ Nunca rompe por una fuente caída: usa lo último que se guardó y lo marca en e
 import datetime as dt
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from pesca import armar, config as C, fuentes, mareas  # noqa: E402
+from pesca import armar, calibracion, config as C, fuentes, mareas  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 CACHE = RAIZ / "data" / "cache"
@@ -41,6 +42,10 @@ def main():
         "mareas": {"ok": mareas_ok, "actualizado": mareas_obt},
     }
     datos = armar.armar(ahora, clima_data, olas_data, mareas_dias, estado)
+    cal = calibracion.resumir(calibracion.traer(os.environ.get("REGISTRO_URL", "")))
+    if cal:
+        datos["calibracion"] = cal
+        log.info("Calibración:\n%s", calibracion.informe(cal))
     SALIDA.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")))
 
     log.info("Fuentes: %s", json.dumps(estado, ensure_ascii=False))

@@ -9,7 +9,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 sys.path.insert(0, str(Path(__file__).parent))
 
-from pesca import armar, config as C, mareas, puntaje as P  # noqa: E402
+from pesca import armar, calibracion, config as C, mareas, puntaje as P  # noqa: E402
 from pesca.spots import SPOTS, validar  # noqa: E402
 import sinteticos as S  # noqa: E402
 
@@ -139,6 +139,26 @@ class Armado(unittest.TestCase):
         self.assertTrue(all(s["n"] == 0 for f in datos["dias"][4]["franjas"] for s in f["spots"]))
         tiempos = [m["t"] for m in datos["mareas"]]
         self.assertEqual(tiempos, sorted(tiempos))
+
+
+class Calibracion(unittest.TestCase):
+    def test_resumen(self):
+        resumen = {"total": 6, "filas": [
+            {"spot": "norte", "n": 9, "resp": "pico", "cant": 3},
+            {"spot": "norte", "n": 8, "resp": "nada", "cant": 1},
+            {"spot": "sur", "n": 6, "resp": "poco", "cant": 2},
+            {"spot": "sur", "n": None, "resp": "pico", "cant": 4},
+        ]}
+        cal = calibracion.resumir(resumen)
+        self.assertEqual(cal["total"], 6)
+        self.assertEqual(cal["categorias"]["pinta"], {"respuestas": 4, "pico": 3, "poco": 0, "nada": 1})
+        self.assertEqual(cal["spots"]["sur"]["poco"], 2)
+        texto = calibracion.informe(cal)
+        self.assertIn("Faltan 24 respuestas", texto)
+
+    def test_sin_registro(self):
+        self.assertIsNone(calibracion.traer(""))
+        self.assertIsNone(calibracion.resumir(None))
 
 
 if __name__ == "__main__":

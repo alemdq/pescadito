@@ -34,13 +34,24 @@ Puntaje = 10 × (0,30 marea + 0,25 viento en el spot + 0,15 agua + 0,15 hora + 0
 
 Todos los números están en `scripts/pesca/config.py`. Los spots, con su reparo para cada rumbo, están en `scripts/pesca/spots.py`.
 
-### A calibrar
+### Ubicación de los spots
 
-- **Reparo de cada spot:** está estimado por la forma de la costa y conviene ajustarlo con salidas reales.
-- **Coordenadas:** las marcadas como `aproximada` en `spots.py` hay que confirmarlas en el lugar donde realmente pescan. Las dos `publicada` salen de fuentes públicas:
-  - Escollera Norte: −38,0364, −57,5250.
-  - Faro Punta Mogotes: −38,0917, −57,5450.
-- **Pesos:** con unas 30 salidas registradas en "¿cómo te fue?" se pueden reajustar con los datos.
+| Spot | Fuente de la coordenada |
+|---|---|
+| Escollera Norte | publicada (punto de buceo Escollera Norte: −38,0364, −57,5250) |
+| Playas del Faro | publicada (Faro Punta Mogotes: −38,0917, −57,5450) |
+| Escollera Sur | estimada: mitad entre su arranque (−38,0508, −57,5360) y la boca del puerto (−38,0389, −57,5180) |
+| Camet, Punta Iglesia, Punta Piedras, Punta Mogotes | aproximadas |
+
+Para dejarlas exactas, usá **`ubicar.html`**: abrí la web en el celu → abajo, en "¿cómo lo calculamos?", tocá **Marcá su ubicación con el GPS**. Parado en el spot:
+1. Elegí el spot y tocá **Usar mi ubicación**. Esperá a que la precisión baje de 20 m.
+2. Tocá **Compartir** y mandate la línea que aparece.
+3. En `scripts/pesca/spots.py`, reemplazá `lat`, `lon` y `coord_fuente` de ese spot por lo que te mandaste.
+
+### Lo que falta calibrar
+
+- **Reparo de cada spot:** está estimado por la forma de la costa.
+- **Pesos:** se ajustan con las respuestas de "¿cómo te fue?". La web y el registro de cada corrida muestran cuántas veces picó con cada categoría. Para verlo en la terminal: `python scripts/calibrar.py https://pesca-mdp-registro.TU-USUARIO.workers.dev`.
 
 ## Ponerlo en marcha (una sola vez)
 
@@ -70,6 +81,7 @@ En GitHub: pestaña **Actions** → **Actualizar pronóstico** → **Run workflo
 ```
 pip install -r requirements.txt
 python -m unittest discover -s tests
+node registro/prueba.mjs
 python tests/demo.py
 python -m http.server -d web 8000
 ```
@@ -78,16 +90,11 @@ Después abrí `http://localhost:8000/?ahora=2026-10-09T11:14`.
 
 - `demo.py` arma datos de ejemplo con mareas reales de octubre de 2026.
 - `?ahora=` hace que la web se comporte como si fuera ese momento.
-- Sin internet, el mapa se reemplaza por un plano simple.
+- El mapa usa Leaflet, que viene incluido en `web/vendor/leaflet` (licencia BSD-2). Las teselas son de OpenStreetMap y necesitan internet; sin señal, se ve el plano sin fondo.
 
-## Próxima etapa: registro compartido de "¿cómo te fue?"
+## Registro compartido de "¿cómo te fue?"
 
-Hoy la respuesta se guarda en el celu de cada uno, en `localStorage`. Para juntar las de todos hay que definir `window.PESCA_FEEDBACK_URL` con un servicio que reciba las respuestas. Hay dos opciones:
-
-- un Worker de Cloudflare con base D1;
-- un bot nuevo de Telegram en el mismo grupo, sin tocar el bot actual.
-
-La web ya manda cada respuesta a esa dirección si está configurada.
+Está en la carpeta `registro/`: un Worker de Cloudflare con una base D1, con los pasos de instalación en `registro/README.md`. Mientras no esté instalado, cada celu guarda sus respuestas y las manda solo cuando se configure `web/config.js`.
 
 ## Si deja de actualizarse
 

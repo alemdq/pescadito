@@ -294,9 +294,23 @@ function spotSel() {
 /* ─── Mapa: Leaflet con OpenStreetMap; si no carga, un plano simple ─── */
 let MAPA = null;
 const MARCAS = {};
-function htmlPin(spot, s, sel) {
+function htmlPin(spot, s, sel, dy = 0) {
   const c = cat(s);
-  return `<div class="pin${sel ? ' sel' : ''}"><span class="cuadro c-${c.k}">${s && s.n != null ? s.n : '–'}</span><span class="nombre">${esc(spot.corto)}</span></div>`;
+  const guia = dy ? `<span class="guia" style="height:${dy}px"></span><span class="punto"></span>` : '';
+  return `${guia}<div class="pin${sel ? ' sel' : ''}" style="transform:translateY(${dy}px)"><span class="cuadro c-${c.k}">${s && s.n != null ? s.n : '–'}</span><span class="nombre">${esc(spot.corto)}</span></div>`;
+}
+/* Si dos spots quedan encimados en pantalla, baja el de más al sur y lo une con una línea a su lugar real */
+function desplazamientos() {
+  const pts = D.spots.map((sp) => ({ id: sp.id, p: MAPA.latLngToContainerPoint([sp.lat, sp.lon]) })).sort((a, b) => a.p.y - b.p.y);
+  const puestos = [];
+  const off = {};
+  pts.forEach((x) => {
+    let y = x.p.y;
+    puestos.forEach((q) => { if (Math.abs(q.x - x.p.x) < 130 && y < q.y + 36) y = q.y + 36; });
+    puestos.push({ x: x.p.x, y });
+    off[x.id] = Math.round(y - x.p.y);
+  });
+  return off;
 }
 function renderMapa() {
   $('donde-sub').textContent = `${encabezadoFranja()} · tocá un spot`;
@@ -308,16 +322,18 @@ function renderMapa() {
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18, attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(MAPA);
-      MAPA.fitBounds(D.spots.map((s) => [s.lat, s.lon]), { padding: [40, 40] });
+      MAPA.fitBounds(D.spots.map((s) => [s.lat, s.lon]), { paddingTopLeft: [40, 30], paddingBottomRight: [40, 90] });
+      MAPA.on('zoomend', () => renderMapa());
       D.spots.forEach((sp) => {
         MARCAS[sp.id] = L.marker([sp.lat, sp.lon], { keyboard: true, riseOnHover: true })
           .on('click', () => elegir(sp.id)).addTo(MAPA);
       });
     }
+    const off = desplazamientos();
     D.spots.forEach((sp) => {
       const s = f.spots.find((x) => x.id === sp.id);
       const sel = sp.id === elegido;
-      MARCAS[sp.id].setIcon(L.divIcon({ className: 'pin-caja', html: htmlPin(sp, s, sel), iconSize: [30, 30], iconAnchor: [15, 15] }));
+      MARCAS[sp.id].setIcon(L.divIcon({ className: 'pin-caja', html: htmlPin(sp, s, sel, off[sp.id]), iconSize: [30, 30], iconAnchor: [15, 15] }));
       MARCAS[sp.id].setZIndexOffset(sel ? 1000 : 0);
       const el = MARCAS[sp.id].getElement();
       if (el) {
@@ -419,6 +435,17 @@ function renderSpots() {
   }).join('');
 }
 
+function textoCalibracion() {
+  const cal = D.calibracion;
+  if (!cal || !cal.total) return '';
+  const partes = D.categorias.map((c) => {
+    const g = cal.categorias[c.clave];
+    return g && g.respuestas ? `con "${c.texto}" picó ${g.pico} de ${g.respuestas} veces` : '';
+  }).filter(Boolean);
+  const falta = cal.total < cal.minimo ? ` Todavía son pocas: con ${cal.minimo} ya se pueden ajustar los pesos.` : '';
+  return `<p class="texto">Lo que nos contaron (${cal.total} ${cal.total === 1 ? 'respuesta' : 'respuestas'}): ${esc(lista(partes))}.${esc(falta)}</p>`;
+}
+
 function renderCuenta() {
   const p = D.pesos;
   const f = D.dias[E.dia].franjas[franjaSel()];
@@ -440,7 +467,8 @@ function renderCuenta() {
       <div class="c-casa"><b>quedate en casa</b><span>0 a 3, o algún corte</span></div>
     </div>
     <p class="texto-chico">Queda en 0 si en alguna hora de la franja llueve más de ${k.lluvia_mm} mm, si la probabilidad de lluvia es de ${k.prob} % o más, si hay olas de ${coma(k.ola_m)} m o más, o si en el spot te llegan más de ${k.viento_spot} km/h de viento.</p>
-    <p class="texto-chico">Las reglas salen de notas de pesca de Mar del Plata y se van a ajustar con lo que nos cuenten en ¿cómo te fue?. ${aprox.length ? `Ubicación aproximada, a confirmar en el lugar: ${esc(lista(aprox))}.` : ''}</p>
+    ${textoCalibracion()}
+    <p class="texto-chico">Las reglas salen de notas de pesca de Mar del Plata y se van a ajustar con lo que nos cuenten en ¿cómo te fue?. ${aprox.length ? `Ubicación a confirmar en el lugar: ${esc(lista(aprox))}. ¿Estás en uno? <a href="ubicar.html">Marcá su ubicación con el GPS</a>.` : ''}</p>
   </div>`;
   const gen = new Date(D.generado);
   const cuando = isNaN(gen) ? '' : gen.toLocaleString('es-AR', { timeZone: TZ, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -457,20 +485,43 @@ function elegir(id) {
   const s = f.spots.find((x) => x.id === id);
   if (s) anunciar(`${nombreSpot(id).nombre}, ${encabezadoFranja()}: ${s.n}, ${cat(s).t}`);
 }
+function idCelu() {
+  let id = localStorage.getItem('pesca-id');
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`).replace(/[^a-z0-9-]/gi, '');
+    localStorage.setItem('pesca-id', id);
+  }
+  return id;
+}
+function leerPendientes() { return JSON.parse(localStorage.getItem('pesca-feedback') || '[]'); }
+async function enviarPendientes() {
+  const url = (window.PESCA_FEEDBACK_URL || '').replace(/\/$/, '');
+  if (!url || !navigator.onLine) return;
+  const todos = leerPendientes();
+  let cambio = false;
+  for (const r of todos.filter((x) => !x.enviado)) {
+    try {
+      const resp = await fetch(`${url}/respuesta`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...r, celu: idCelu() }),
+      });
+      // 2xx: guardado. 400: datos que el registro nunca va a aceptar (por ejemplo, de hace días): se descarta.
+      // 403, 429 o 5xx: se reintenta la próxima vez.
+      if (resp.ok || resp.status === 400) { r.enviado = true; cambio = true; }
+    } catch (e) { break; } // sin conexión: se reintenta la próxima vez
+  }
+  if (cambio) localStorage.setItem('pesca-feedback', JSON.stringify(todos));
+}
 function guardarFeedback(claveFb, resp) {
   const [fecha, franja, spot] = claveFb.split('|');
   const f = D.dias.find((d) => d.fecha === fecha).franjas[+franja];
   const s = f.spots.find((x) => x.id === spot);
   const registro = { fecha, franja: D.franjas[+franja], spot, resp, n: s ? s.n : null, ts: new Date().toISOString() };
-  const todos = JSON.parse(localStorage.getItem('pesca-feedback') || '[]');
+  const todos = leerPendientes();
   todos.push(registro);
-  localStorage.setItem('pesca-feedback', JSON.stringify(todos));
+  localStorage.setItem('pesca-feedback', JSON.stringify(todos.slice(-200)));
   FEEDBACK.add(claveFb);
-  localStorage.setItem('pesca-feedback-claves', JSON.stringify([...FEEDBACK]));
-  // Etapa 2: si hay un registro compartido configurado, se manda ahí
-  if (window.PESCA_FEEDBACK_URL) {
-    fetch(window.PESCA_FEEDBACK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(registro) }).catch(() => {});
-  }
+  localStorage.setItem('pesca-feedback-claves', JSON.stringify([...FEEDBACK].slice(-200)));
+  enviarPendientes();
 }
 
 function volverAlFoco(attr, valor) {
@@ -509,8 +560,10 @@ async function iniciar() {
   render();
 }
 
+window.addEventListener('online', enviarPendientes);
 window.addEventListener('load', () => {
   iniciar();
+  enviarPendientes();
   if ('serviceWorker' in navigator && !new URLSearchParams(location.search).has('ahora')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }

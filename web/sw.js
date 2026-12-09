@@ -1,7 +1,9 @@
 /* Guarda la web y el último pronóstico en el celu, para verlos sin señal. */
-const CACHE = 'pesca-mdp-v1';
-const BASE = ['./', 'index.html', 'estilos.css', 'app.js', 'manifest.webmanifest', 'icono-192.png', 'icono-180.png'];
-const DE_AFUERA = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs.cloudflare.com'];
+const CACHE = 'pesca-mdp-v2';
+// ubicar.html se sirve por red (no hace falta sin señal)
+const BASE = ['./', 'index.html', 'estilos.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icono-192.png', 'icono-180.png',
+  'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css'];
+const DE_AFUERA = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting()));
@@ -20,7 +22,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Tipografía y mapa (Leaflet): primero lo guardado
+  // Tipografía: primero lo guardado
   if (DE_AFUERA.some((h) => url.hostname.endsWith(h))) {
     e.respondWith(
       caches.match(req).then((r) => r || fetch(req).then((resp) => {

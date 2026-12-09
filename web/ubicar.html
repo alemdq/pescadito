@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marcar un spot · Pesca MdP</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#fbf8f2">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="stylesheet" href="estilos.css">
+<style>
+  .campo { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+  select { font: inherit; font-size: 16px; height: 44px; border: 2px solid var(--tinta); background: #fff; padding: 0 10px; border-radius: 0; }
+  .boton { height: 52px; border: 2px solid var(--tinta); background: var(--tinta); color: #fff; font-size: 16px; font-weight: 600; }
+  .boton.claro { background: #fff; color: var(--tinta); }
+  .coord { font-size: 28px; font-weight: 300; line-height: 1.2; margin: 0; }
+  pre { margin: 0; background: #fff; border: 1.5px solid var(--linea); padding: 12px; font-size: 13px; white-space: pre-wrap; word-break: break-all; }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="barra">
+    <a class="marca" href="./" style="color:inherit;text-decoration:none">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-4 8-6 13-3l6-3v12l-6-3c-5 3-10 1-13-3z"/><path d="M7 11v.5"/></svg>
+      <span>PESCA MDP</span>
+    </a>
+  </header>
+
+  <section class="seccion">
+    <h1 style="margin:0;font-size:36px;font-weight:300;line-height:1.1">marcá un spot</h1>
+    <p class="sub">Parate donde pescás, elegí el spot y tocá el botón. El celu usa el GPS; esperá a que la precisión baje de 20 m.</p>
+  </section>
+
+  <section class="seccion">
+    <label class="campo">Spot
+      <select id="spot"></select>
+    </label>
+    <button type="button" id="medir" class="boton">Usar mi ubicación</button>
+    <p id="estado" class="sub" aria-live="polite"></p>
+  </section>
+
+  <section id="resultado" class="seccion" hidden>
+    <p id="coord" class="coord"></p>
+    <p class="sub">Mandale esto a quien mantiene la web para que lo pegue en <code>scripts/pesca/spots.py</code>:</p>
+    <pre id="texto"></pre>
+    <button type="button" id="compartir" class="boton claro">Compartir</button>
+  </section>
+
+  <footer class="pie"><p><a href="./">Volver al pronóstico</a></p></footer>
+</main>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+let medida = null;
+
+fetch('datos.json').then((r) => r.json()).then((d) => {
+  $('spot').innerHTML = d.spots.map((s) => `<option value="${s.id}">${s.nombre}${s.coord_fuente === 'aproximada' ? ' (a confirmar)' : ''}</option>`).join('');
+}).catch(() => { $('estado').textContent = 'No se pudo cargar la lista de spots.'; });
+
+function mostrar(pos) {
+  const { latitude, longitude, accuracy } = pos.coords;
+  const id = $('spot').value;
+  const nombre = $('spot').selectedOptions[0] ? $('spot').selectedOptions[0].textContent.replace(' (a confirmar)', '') : id;
+  medida = { id, lat: latitude.toFixed(5), lon: longitude.toFixed(5), precision: Math.round(accuracy) };
+  $('coord').textContent = `${medida.lat}, ${medida.lon}`;
+  $('estado').textContent = `Precisión: ${medida.precision} m${medida.precision > 20 ? '. Todavía es mucha: esperá unos segundos y volvé a tocar el botón.' : '. ¡Listo!'}`;
+  $('texto').textContent = `${nombre} (${id}): "lat": ${medida.lat}, "lon": ${medida.lon}, "coord_fuente": "medida"  # precisión ${medida.precision} m, ${new Date().toLocaleDateString('es-AR')}`;
+  $('resultado').hidden = false;
+}
+
+$('medir').addEventListener('click', () => {
+  if (!navigator.geolocation) { $('estado').textContent = 'Este navegador no da la ubicación.'; return; }
+  $('estado').textContent = 'Buscando la ubicación…';
+  navigator.geolocation.getCurrentPosition(mostrar, (e) => {
+    $('estado').textContent = e.code === 1
+      ? 'No hay permiso para usar la ubicación. Activalo en los ajustes del navegador y probá de nuevo.'
+      : 'No se pudo obtener la ubicación. Probá de nuevo al aire libre.';
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+});
+
+$('compartir').addEventListener('click', () => {
+  const texto = $('texto').textContent;
+  if (navigator.share) navigator.share({ title: 'Ubicación de spot', text: texto }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(texto).then(() => { $('estado').textContent = 'Copiado.'; });
+});
+</script>
+</body>
+</html>

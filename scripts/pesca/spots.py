@@ -4,14 +4,18 @@ reparo = qué parte del viento tapa el spot (0 = nada, 1 = todo) para cada rumbo
 Son estimaciones por la forma de la costa: conviene ajustarlas con salidas reales.
 
 coord_fuente dice de dónde sale cada coordenada:
+  "medida"      → marcada con el GPS en el lugar (web/ubicar.html)
   "publicada"   → tomada de una fuente publicada (ver README)
-  "aproximada"  → ubicada a ojo; confirmar en el lugar
+  "estimada"    → calculada a partir de puntos publicados cercanos
+  "aproximada"  → ubicada a ojo; confirmar en el lugar con web/ubicar.html
 """
+
+FUENTES_VALIDAS = {"medida", "publicada", "estimada", "aproximada"}
 
 SPOTS = [
     {
         "id": "camet", "nombre": "Piletones de Camet", "corto": "Camet",
-        "lat": -37.955, "lon": -57.523, "coord_fuente": "aproximada",
+        "lat": -37.940, "lon": -57.528, "coord_fuente": "aproximada",  # frente al Parque Camet (-37.9375, -57.5381)
         "especies": ["corvina", "pescadilla", "tiburón de noche"],
         "reparo": {"N": 0.3, "NE": 0.1, "E": 0.0, "SE": 0.1, "S": 0.3, "SO": 0.6, "O": 0.8, "NO": 0.6},
     },
@@ -35,7 +39,7 @@ SPOTS = [
     },
     {
         "id": "sur", "nombre": "Escollera Sur", "corto": "Esc. Sur",
-        "lat": -38.0445, "lon": -57.5205, "coord_fuente": "aproximada",
+        "lat": -38.0455, "lon": -57.5270, "coord_fuente": "estimada",  # mitad entre el arranque (-38.0508, -57.5360) y la boca del puerto (-38.0389, -57.5180)
         "especies": ["pejerrey", "anchoa de banco"],
         "reparo": {"N": 0.8, "NE": 0.7, "E": 0.3, "SE": 0.1, "S": 0.1, "SO": 0.3, "O": 0.7, "NO": 0.8},
     },
@@ -65,4 +69,5 @@ def validar():
         assert set(s["reparo"]) == set(RUMBOS), f"{s['id']}: faltan rumbos"
         assert all(0 <= v <= 1 for v in s["reparo"].values()), f"{s['id']}: reparo fuera de 0–1"
         assert -38.2 < s["lat"] < -37.8 and -57.7 < s["lon"] < -57.4, f"{s['id']}: coordenada fuera de Mar del Plata"
+        assert s["coord_fuente"] in FUENTES_VALIDAS, f"{s['id']}: coord_fuente desconocida"
     return True

@@ -46,6 +46,8 @@ jobs:
           fi
 
       - name: Juntar datos y calcular puntajes
+        env:
+          REGISTRO_URL: ${{ vars.REGISTRO_URL }}   # opcional: ver registro/README.md
         run: python scripts/actualizar.py
 
       - name: Guardar caché y datos en la rama "datos"
