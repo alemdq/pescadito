@@ -1,4 +1,4 @@
-# Pesca MdP
+# Pescadito
 
 Web para decidir **dónde y cuándo pescar en Mar del Plata**: puntaje de 0 a 10 por spot, para hoy y los 6 días siguientes, en franjas de 3 horas. Diseño "Metro amigable".
 
@@ -55,22 +55,11 @@ Para dejarlas exactas, usá **`ubicar.html`**: abrí la web en el celu → abajo
 
 ## Ponerlo en marcha (una sola vez)
 
-1. **Crear el repo:** en github.com, tocá el **+** arriba a la derecha → **New repository**.
-   - **Repository name:** `pescaMdp`.
-   - Dejalo en **Public**. GitHub Pages en repos privados necesita un plan pago.
-   - No marques ninguna opción de README ni de .gitignore.
-   - Tocá **Create repository**.
-2. **Subir el código desde la Mac:**
-   1. Abrí **Terminal** (Spotlight → "Terminal").
-   2. Entrá a la carpeta del proyecto con `cd ~/Downloads/pesca-mdp`, o la carpeta donde la hayas descomprimido.
-   3. Corré estos comandos:
-      ```
-      git remote add origin https://github.com/alemdq/pescaMdp.git
-      git push -u origin main
-      ```
-3. **Activar la web:** en el repo, andá a **Settings** → en la columna izquierda **Pages** → en **Build and deployment** → **Source** elegí **GitHub Actions**.
-4. **Primera corrida:** andá a la pestaña **Actions** → a la izquierda **Actualizar pronóstico** → botón **Run workflow** → **Run workflow**. Tarda unos 2 minutos.
-5. **Ver la dirección:** volvé a **Settings → Pages**. Arriba aparece "Your site is live at …". Esa es la dirección para compartir con el grupo.
+1. **Repo:** `alemdq/pescadito`, ya creado y con el código subido.
+   - GitHub Pages en un repo **privado** necesita un plan pago de GitHub (Pro). Con el plan gratis, pasalo a público: **Settings** → abajo de todo, **Danger Zone** → **Change visibility** → **Make public**. La dirección de la web no aparece en ningún lado y la página pide no ser indexada.
+2. **Activar la web:** en el repo, andá a **Settings** → en la columna izquierda **Pages** → en **Build and deployment** → **Source** elegí **GitHub Actions**.
+3. **Primera corrida:** andá a la pestaña **Actions** → a la izquierda **Actualizar pronóstico** → botón **Run workflow** → **Run workflow**. Tarda unos 2 minutos.
+4. **Ver la dirección:** volvé a **Settings → Pages**. Arriba aparece "Your site is live at …". Esa es la dirección para compartir con el grupo.
 
 ## Correr a mano
 

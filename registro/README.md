@@ -8,12 +8,12 @@ Mientras no esté instalado, la web guarda las respuestas en cada celu. Cuando e
 
 1. **Cuenta de Cloudflare:** entrá a https://dash.cloudflare.com/sign-up y creá una cuenta gratuita. Confirmá el mail.
 2. **Node:** abrí **Terminal** (Spotlight → "Terminal") y escribí `node --version`. Si dice "command not found", instalalo desde https://nodejs.org (botón **LTS**) y volvé a abrir la Terminal.
-3. **Entrar a la carpeta:** `cd ~/Downloads/pesca-mdp/registro`. Si el proyecto está en otro lado, cambiá la ruta.
+3. **Entrar a la carpeta:** si todavía no tenés el proyecto en la Mac, bajalo con `git clone https://github.com/alemdq/pescadito.git ~/pescadito`. Después: `cd ~/pescadito/registro`.
 4. **Conectar con tu cuenta:** `npx wrangler login`. Se abre el navegador: tocá **Allow**. Si pregunta si instala `wrangler`, respondé `y`.
 5. **Crear la base:** `npx wrangler d1 create pesca-mdp`.
    - La respuesta trae una línea `database_id = "…"`. Copiá ese código.
 6. **Pegar el código:**
-   1. Abrí `wrangler.toml` con TextEdit. En Finder: carpeta `registro` → clic derecho sobre `wrangler.toml` → **Abrir con** → **TextEdit**.
+   1. Abrí `wrangler.toml` con TextEdit. En Finder: carpeta `pescadito` → `registro` → clic derecho sobre `wrangler.toml` → **Abrir con** → **TextEdit**.
    2. Reemplazá `PEGAR-ACA-EL-ID-QUE-DA-wrangler-d1-create` por el código que copiaste y guardá con ⌘S.
    3. En la misma línea `ORIGEN_PERMITIDO`, dejá `https://alemdq.github.io`. Es la dirección de la web sin la parte del repo. Cambiala solo si la web queda en otra dirección.
 7. **Crear la tabla:** `npx wrangler d1 execute pesca-mdp --remote --file=schema.sql`.
