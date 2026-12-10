@@ -1,5 +1,5 @@
 /* Guarda la web y el último pronóstico en el celu, para verlos sin señal. */
-const CACHE = 'pesca-mdp-v2';
+const CACHE = 'pescadito-v3';
 // ubicar.html se sirve por red (no hace falta sin señal)
 const BASE = ['./', 'index.html', 'estilos.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icono-192.png', 'icono-180.png',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css'];

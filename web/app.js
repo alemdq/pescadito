@@ -1,4 +1,4 @@
-/* Pesca MdP — lee datos.json y dibuja la pantalla. Sin frameworks. */
+/* Pescadito — lee datos.json y dibuja la pantalla. Sin frameworks. */
 'use strict';
 
 const TZ = 'America/Argentina/Buenos_Aires';
@@ -124,11 +124,14 @@ function render() {
 }
 
 function renderSaludo() {
-  const h = AHORA.h;
-  $('saludo').textContent = h >= 5 && h < 12 ? '¡buen día!' : h >= 12 && h < 20 ? '¡buenas tardes!' : '¡buenas noches!';
+  // Saludo de pescador según cómo viene lo que queda de hoy
+  const resto = VIEJO ? null : mejorDelDia(HOY);
+  const tono = resto && resto.s && resto.s.n != null ? cat(resto.s).k : null;
+  $('saludo').textContent = { pinta: '¡hoy pica!', zafa: '¡que pique!', flojo: 'hoy, flojito', casa: 'mate en casa' }[tono] || '¡que pique!';
   const d = D.dias[E.dia];
   $('fecha').textContent = E.dia === HOY && !VIEJO ? `${cap(d.largo)} · son las ${AHORA.hm}` : cap(d.largo);
   const avisos = [];
+  if (AVISO_LINK) avisos.push(AVISO_LINK);
   if (D.demo) avisos.push('Datos de ejemplo para probar la web.');
   if (VIEJO) avisos.push('Mostramos el último pronóstico guardado: todavía no hay datos de hoy.');
   else {
@@ -382,6 +385,7 @@ function renderSpots() {
   const elegido = spotSel();
   const enc = encabezadoFranja();
   $('spots-sub').textContent = `${enc}, de más a menos`;
+  $('compartir-franja-txt').textContent = `Compartir ${enc.charAt(0).toLowerCase()}${enc.slice(1)}`;
   if (!f.spots.length) {
     $('spots').innerHTML = '<p class="sub">Todavía no hay pronóstico para esta franja.</p>';
     return;
@@ -536,12 +540,82 @@ document.addEventListener('click', (ev) => {
   if (b.dataset.franja != null) { E.franja = +b.dataset.franja; render(); volverAlFoco('franja', b.dataset.franja); return; }
   if (b.dataset.spot) { const id = b.dataset.spot; const enLista = !!b.closest('#spots'); elegir(id); if (enLista) volverAlFoco('spot', id); return; }
   if (b.dataset.fb) { guardarFeedback(b.dataset.clave, b.dataset.fb); render(); anunciar('¡Gracias! Lo guardamos.'); return; }
-  if (b.id === 'compartir') {
-    const datos = { title: 'Pesca MdP', text: $('hero').innerText.split('\n').slice(0, 3).join(' · '), url: location.href.split('?')[0] };
-    if (navigator.share) navigator.share(datos).catch(() => {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(datos.url).then(() => anunciar('Link copiado'));
-  }
+  if (b.id === 'compartir' || b.id === 'compartir-franja') { compartir(); return; }
+  if (b.id === 'copiar-cerrar') { $('copiar').hidden = true; }
 });
+
+/* ─── Compartir lo que se está mirando (día + franja + spot), con un link que abre en ese pronóstico ─── */
+function cuandoCompartir() {
+  const fi = franjaSel();
+  const d = D.dias[E.dia];
+  const dia = E.dia === HOY && !VIEJO ? `Hoy (${d.largo})` : E.dia === HOY + 1 && !VIEJO ? `Mañana (${d.largo})` : cap(d.largo);
+  return `${dia}, ${CUANDO_FRANJA[fi]} (${rango(fi)})`;
+}
+function textoCompartir() {
+  const f = D.dias[E.dia].franjas[franjaSel()];
+  const orden = f.spots.filter((s) => s.n != null).sort((a, b) => clave(b) - clave(a)).slice(0, 3);
+  const lineas = [`Pescadito · ${cuandoCompartir()}`];
+  if (!orden.length) lineas.push('Todavía no hay pronóstico para ese momento.');
+  orden.forEach((s) => lineas.push(`${nombreSpot(s.id).nombre}: ${s.n}/10, ${cat(s).t}`));
+  if (orden.length && f.clima) {
+    lineas.push(`${f.marea ? `${cap(f.marea.txt)}; v` : 'V'}iento del ${DIRNOMBRE[f.clima.rumbo]} a ${f.clima.kmh} km/h.`);
+  }
+  return lineas.join('\n');
+}
+function urlCompartir() {
+  const u = new URL(location.href);
+  u.search = '';
+  u.hash = '';
+  u.searchParams.set('d', D.dias[E.dia].fecha);
+  u.searchParams.set('f', String(D.franjas[franjaSel()]));
+  if (E.spot) u.searchParams.set('s', E.spot);
+  return u.toString();
+}
+let tToast = null;
+function toast(texto) {
+  const t = $('toast');
+  t.textContent = texto;
+  t.hidden = false;
+  clearTimeout(tToast);
+  tToast = setTimeout(() => { t.hidden = true; }, 3500);
+}
+async function compartir() {
+  if (!D) return;
+  const datos = { title: 'Pescadito', text: textoCompartir(), url: urlCompartir() };
+  if (navigator.share) {
+    try { await navigator.share(datos); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const completo = `${datos.text}\n${datos.url}`;
+  try {
+    await navigator.clipboard.writeText(completo);
+    toast('Copiado. Pegalo en Telegram o WhatsApp.');
+  } catch (e) {
+    $('copiar-texto').value = completo;
+    $('copiar').hidden = false;
+    $('copiar-texto').focus();
+    $('copiar-texto').select();
+  }
+}
+
+/* Si se abrió desde un link compartido (?d=AAAA-MM-DD&f=15&s=norte), mostrar ese pronóstico */
+let AVISO_LINK = '';
+function aplicarLink() {
+  const q = new URLSearchParams(location.search);
+  const qd = q.get('d');
+  if (!qd) return false;
+  const i = D.dias.findIndex((d) => d.fecha === qd);
+  if (i < 0 || (!VIEJO && i < HOY)) {
+    AVISO_LINK = 'El pronóstico que te pasaron ya pasó: te mostramos el de hoy.';
+  } else {
+    E.dia = i;
+    const fi = D.franjas.indexOf(Number(q.get('f')));
+    if (q.get('f') != null && fi >= 0) E.franja = fi;
+    const s = q.get('s');
+    if (s && D.spots.some((x) => x.id === s)) E.spot = s;
+  }
+  if (!q.has('ahora')) history.replaceState(null, '', location.pathname);
+  return !AVISO_LINK;
+}
 
 async function iniciar() {
   AHORA = ahoraBA();
@@ -557,7 +631,9 @@ async function iniciar() {
   if (VIEJO) HOY = D.dias.findIndex((d) => d.fecha > AHORA.fecha);
   if (HOY < 0) HOY = 0;
   E.dia = HOY;
+  const porLink = aplicarLink();
   render();
+  if (porLink) $('t-cuando').scrollIntoView({ block: 'start' });
 }
 
 window.addEventListener('online', enviarPendientes);

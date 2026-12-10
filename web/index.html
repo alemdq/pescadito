@@ -3,13 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pesca MdP</title>
+<title>Pescadito</title>
 <meta name="description" content="Dónde y cuándo pescar en Mar del Plata: puntaje por spot, marea y viento.">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#fbf8f2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Pesca MdP">
+<meta name="apple-mobile-web-app-title" content="Pescadito">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pescadito">
+<meta property="og:description" content="Dónde y cuándo pescar en Mar del Plata: puntaje por spot, marea y viento.">
+<meta property="og:image" content="https://alemdq.github.io/pescadito/icono-512.png">
+<meta property="og:url" content="https://alemdq.github.io/pescadito/">
+<meta property="og:locale" content="es_AR">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-180.png">
@@ -24,7 +30,7 @@
   <header class="barra">
     <div class="marca">
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-4 8-6 13-3l6-3v12l-6-3c-5 3-10 1-13-3z"/><path d="M7 11v.5"/></svg>
-      <span>PESCA MDP</span>
+      <span>PESCADITO</span>
     </div>
     <button type="button" id="compartir" class="redondo" aria-label="Compartir pronóstico">
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>
@@ -32,7 +38,7 @@
   </header>
 
   <section class="saludo">
-    <p id="saludo" class="saludo-grande">¡hola!</p>
+    <p id="saludo" class="saludo-grande">¡que pique!</p>
     <p id="fecha" class="sub"></p>
     <p id="aviso" class="aviso" hidden></p>
   </section>
@@ -59,6 +65,10 @@
   <section class="seccion" aria-labelledby="t-spots">
     <h2 id="t-spots">los spots</h2>
     <p id="spots-sub" class="sub"></p>
+    <button type="button" id="compartir-franja" class="compartir-texto">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>
+      <span id="compartir-franja-txt">Compartir este pronóstico</span>
+    </button>
     <p id="anuncio" class="sr" aria-live="polite"></p>
     <div id="spots" class="lista"></div>
   </section>
@@ -69,6 +79,12 @@
   </section>
 
   <footer id="pie" class="pie"></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="copiar" class="copiar" hidden>
+    <p>Copiá esto y pegalo en Telegram o WhatsApp:</p>
+    <textarea id="copiar-texto" rows="6" readonly aria-label="Pronóstico para compartir"></textarea>
+    <button type="button" id="copiar-cerrar" class="compartir-texto">Listo</button>
+  </div>
 </main>
 
 <script src="vendor/leaflet/leaflet.js" defer></script>
