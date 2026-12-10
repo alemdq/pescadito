@@ -257,10 +257,10 @@ function renderMarea() {
     }
   });
   const maxN = Math.max(...tops.map((t) => (t && t.n != null ? t.n : -1)));
-  const picantes = maxN >= 6 ? tops.map((t, i) => (t && t.n === maxN ? i : -1)).filter((i) => i >= 0) : [];
+  const picantes = maxN >= 7 ? tops.map((t, i) => (t && t.n === maxN ? i : -1)).filter((i) => i >= 0) : [];
   const picTxt = picantes.length
     ? `Más pececitos, más pique. Lo más picante: ${lista(picantes.map((i) => rango(i) + (ahora != null && i < ahora ? ' (ya pasó)' : '')))}.`
-    : 'Este día no hay horas picantes.';
+    : sinPeces(dia, ahora);
 
   let frase = '';
   if (E.dia === HOY && !VIEJO) {
@@ -289,6 +289,31 @@ function renderMarea() {
     </div>
     <div class="ejes"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 h</span></div>
     <p class="frase" style="font-size:13px">${esc(picTxt)}</p>`;
+}
+
+/* Por qué no hay pececitos y cuándo vuelve a picar */
+function sinPeces(dia, ahora) {
+  const quedan = dia.franjas.filter((f, i) => ahora == null || i >= ahora);
+  const reglas = new Set();
+  let olaMax = 0;
+  quedan.forEach((f) => {
+    f.spots.forEach((s) => s.cortes.forEach((c) => reglas.add(c.regla)));
+    if (f.clima && f.clima.ola_max) olaMax = Math.max(olaMax, f.clima.ola_max);
+  });
+  const motivos = [];
+  if (reglas.has('ola')) motivos.push(`olas de hasta ${coma(olaMax)} m`);
+  if (reglas.has('lluvia') || reglas.has('prob')) motivos.push('lluvia');
+  if (reglas.has('viento')) motivos.push('mucho viento');
+  const esHoy = E.dia === HOY && !VIEJO;
+  let txt = `${esHoy ? 'Hoy' : 'Este día'} no hay pececitos${motivos.length ? `: ${lista(motivos)}` : ''}.`;
+  for (let j = E.dia + 1; j < D.dias.length; j++) {
+    const m = mejorDelDia(j);
+    if (m && m.s.n >= 7) {
+      txt += ` ${cap(articuloDia(j))} ${CUANDO_FRANJA[m.fi]} vuelve a picar (${m.s.n}/10).`;
+      break;
+    }
+  }
+  return txt;
 }
 
 function encabezadoFranja() {
