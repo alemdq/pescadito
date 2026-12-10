@@ -124,10 +124,19 @@ function render() {
 }
 
 function renderSaludo() {
-  // Saludo de pescador según cómo viene lo que queda de hoy
-  const resto = VIEJO ? null : mejorDelDia(HOY);
-  const tono = resto && resto.s && resto.s.n != null ? cat(resto.s).k : null;
-  $('saludo').textContent = { pinta: '¡hoy pica!', zafa: '¡que pique!', flojo: 'hoy, flojito', casa: 'mate en casa' }[tono] || '¡que pique!';
+  // Saludo de pescador según cómo viene el día elegido (si es hoy, lo que queda)
+  const mejor = mejorDelDia(E.dia);
+  const tono = mejor && mejor.s && mejor.s.n != null ? cat(mejor.s).k : null;
+  const dia = articuloDia(E.dia);
+  const esHoy = dia === 'hoy';
+  const saludo = {
+    pinta: `¡${dia} pica!`,
+    zafa: esHoy ? '¡que pique!' : `${dia} zafa`,
+    flojo: `${dia}, flojito`,
+    casa: esHoy ? 'mate en casa' : `${dia}, ni ahí`,
+  }[tono] || '¡que pique!';
+  $('saludo').textContent = saludo;
+  $('saludo').style.fontSize = saludo.length <= 12 ? '52px' : saludo.length <= 16 ? '42px' : '34px';
   const d = D.dias[E.dia];
   $('fecha').textContent = E.dia === HOY && !VIEJO ? `${cap(d.largo)} · son las ${AHORA.hm}` : cap(d.largo);
   const avisos = [];

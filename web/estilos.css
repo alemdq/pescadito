@@ -42,7 +42,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 /* Saludo */
 .saludo { display: flex; flex-direction: column; gap: 4px; }
 .saludo p { margin: 0; }
-.saludo-grande { font-size: 52px; font-weight: 300; line-height: 1.05; }
+.saludo-grande { font-size: 52px; font-weight: 300; line-height: 1.05; min-height: 55px; display: flex; align-items: flex-end; }
 .sub { margin: 0; font-size: 14px; color: var(--sub); line-height: 1.45; }
 .aviso { background: #fbe9dd; color: #8a3700; padding: 10px 12px; font-size: 14px; line-height: 1.45; margin-top: 8px !important; }
 
