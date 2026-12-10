@@ -553,30 +553,13 @@ document.addEventListener('click', (ev) => {
   if (b.id === 'copiar-cerrar') { $('copiar').hidden = true; }
 });
 
-/* ─── Compartir lo que se está mirando (día + franja + spot), con un link que abre en ese pronóstico ─── */
-function cuandoCompartir() {
-  const fi = franjaSel();
-  const d = D.dias[E.dia];
-  const dia = E.dia === HOY && !VIEJO ? `Hoy (${d.largo})` : E.dia === HOY + 1 && !VIEJO ? `Mañana (${d.largo})` : cap(d.largo);
-  return `${dia}, ${CUANDO_FRANJA[fi]} (${rango(fi)})`;
-}
-function textoCompartir() {
-  const f = D.dias[E.dia].franjas[franjaSel()];
-  const orden = f.spots.filter((s) => s.n != null).sort((a, b) => clave(b) - clave(a)).slice(0, 3);
-  const lineas = [`Pescadito · ${cuandoCompartir()}`];
-  if (!orden.length) lineas.push('Todavía no hay pronóstico para ese momento.');
-  orden.forEach((s) => lineas.push(`${nombreSpot(s.id).nombre}: ${s.n}/10, ${cat(s).t}`));
-  if (orden.length && f.clima) {
-    lineas.push(`${f.marea ? `${cap(f.marea.txt)}; v` : 'V'}iento del ${DIRNOMBRE[f.clima.rumbo]} a ${f.clima.kmh} km/h.`);
-  }
-  return lineas.join('\n');
-}
+/* ─── Compartir: manda el link a la web en el día y la franja que se están mirando.
+   El link apunta a una página por franja (c/AAAA-MM-DD-HH.html) que arma la vista previa
+   del pronóstico en Telegram o WhatsApp y después abre la web ahí. ─── */
 function urlCompartir() {
-  const u = new URL(location.href);
-  u.search = '';
-  u.hash = '';
-  u.searchParams.set('d', D.dias[E.dia].fecha);
-  u.searchParams.set('f', String(D.franjas[franjaSel()]));
+  const fecha = D.dias[E.dia].fecha;
+  const hh = String(D.franjas[franjaSel()]).padStart(2, '0');
+  const u = new URL(`c/${fecha}-${hh}.html`, location.href);
   if (E.spot) u.searchParams.set('s', E.spot);
   return u.toString();
 }
@@ -590,16 +573,15 @@ function toast(texto) {
 }
 async function compartir() {
   if (!D) return;
-  const datos = { title: 'Pescadito', text: textoCompartir(), url: urlCompartir() };
+  const url = urlCompartir();
   if (navigator.share) {
-    try { await navigator.share(datos); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ title: 'Pescadito', url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
-  const completo = `${datos.text}\n${datos.url}`;
   try {
-    await navigator.clipboard.writeText(completo);
-    toast('Copiado. Pegalo en Telegram o WhatsApp.');
+    await navigator.clipboard.writeText(url);
+    toast('Link copiado. Pegalo en Telegram o WhatsApp.');
   } catch (e) {
-    $('copiar-texto').value = completo;
+    $('copiar-texto').value = url;
     $('copiar').hidden = false;
     $('copiar-texto').focus();
     $('copiar-texto').select();

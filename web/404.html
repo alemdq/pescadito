@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pescadito</title>
+<meta name="robots" content="noindex, nofollow">
+<script>
+// Un link compartido de un día que ya pasó (c/AAAA-MM-DD-HH.html) ya no existe:
+// lleva a la web, que avisa que ese pronóstico ya pasó.
+(function () {
+  var m = location.pathname.match(/^(.*?\/)c\/(\d{4}-\d{2}-\d{2})-(\d{2})\.html$/);
+  if (m) location.replace(m[1] + '?d=' + m[2] + '&f=' + Number(m[3]));
+})();
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:24px;background:#fbf8f2;color:#1d1d1d">
+<p style="font-size:24px">No encontramos esa página.</p>
+<p><a href="/pescadito/">Ir al pronóstico de Pescadito</a></p>
+</body>
+</html>

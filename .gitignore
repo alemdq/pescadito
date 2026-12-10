@@ -6,3 +6,4 @@ data/cache/*
 !data/cache/.gitkeep
 registro/node_modules/
 registro/.wrangler/
+web/c/

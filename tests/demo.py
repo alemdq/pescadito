@@ -15,7 +15,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 sys.path.insert(0, str(Path(__file__).parent))
 
-from pesca import armar, config as C  # noqa: E402
+from pesca import armar, compartir, config as C  # noqa: E402
 import sinteticos as S  # noqa: E402
 
 
@@ -31,6 +31,12 @@ def main():
     salida = RAIZ / "web" / "datos.json"
     salida.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")))
     print(f"Escrito {salida} ({salida.stat().st_size // 1024} KB)")
+    carpeta = RAIZ / "web" / "c"
+    carpeta.mkdir(exist_ok=True)
+    for viejo in carpeta.glob("*.html"):
+        viejo.unlink()
+    for nombre, html in compartir.paginas(datos).items():
+        (carpeta / nombre).write_text(html)
     for d in datos["dias"]:
         fila = " ".join(f"{max((s['n'] for s in f['spots']), default='-'):>2}" for f in d["franjas"])
         print(d["fecha"], fila)

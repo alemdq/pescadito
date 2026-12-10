@@ -9,7 +9,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "scripts"))
 sys.path.insert(0, str(Path(__file__).parent))
 
-from pesca import armar, calibracion, config as C, mareas, puntaje as P  # noqa: E402
+from pesca import armar, calibracion, compartir, config as C, mareas, puntaje as P  # noqa: E402
 from pesca.spots import SPOTS, validar  # noqa: E402
 import sinteticos as S  # noqa: E402
 
@@ -139,6 +139,21 @@ class Armado(unittest.TestCase):
         self.assertTrue(all(s["n"] == 0 for f in datos["dias"][4]["franjas"] for s in f["spots"]))
         tiempos = [m["t"] for m in datos["mareas"]]
         self.assertEqual(tiempos, sorted(tiempos))
+
+
+class Compartir(unittest.TestCase):
+    def test_paginas(self):
+        ahora = _t(S.INICIO, 11, 14)
+        datos = armar.armar(ahora, S.clima(), S.olas(), S.mareas_dias(), {})
+        pags = compartir.paginas(datos, "https://alemdq.github.io/pescadito")
+        self.assertEqual(len(pags), C.DIAS * len(C.FRANJAS))
+        p = pags["2026-10-10-15.html"]
+        self.assertIn('<meta property="og:title" content="Sábado 10, a la tarde (15–18 h): ', p)
+        self.assertIn('content="https://alemdq.github.io/pescadito/c/2026-10-10-15.html"', p)
+        self.assertIn("location.replace('../?d=2026-10-10&f=15'", p)
+        # día con olas grandes: la tarjeta dice que no conviene
+        self.assertIn("mejor quedarse en casa", pags["2026-10-13-09.html"])
+        self.assertIn("olas grandes", pags["2026-10-13-09.html"])
 
 
 class Calibracion(unittest.TestCase):
