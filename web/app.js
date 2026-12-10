@@ -578,15 +578,14 @@ document.addEventListener('click', (ev) => {
   if (b.id === 'copiar-cerrar') { $('copiar').hidden = true; }
 });
 
-/* ─── Compartir: manda el link a la web en el día y la franja que se están mirando.
-   El link apunta a una página por franja (c/AAAA-MM-DD-HH.html) que arma la vista previa
-   del pronóstico en Telegram o WhatsApp y después abre la web ahí. ─── */
+/* ─── Compartir: manda el link a la web en el día, la franja y el spot que se están mirando.
+   El link apunta a una página (c/AAAA-MM-DD-HH.html, o c/AAAA-MM-DD-HH-spot.html si elegiste
+   un spot) que arma la vista previa en Telegram o WhatsApp y después abre la web ahí. ─── */
 function urlCompartir() {
   const fecha = D.dias[E.dia].fecha;
   const hh = String(D.franjas[franjaSel()]).padStart(2, '0');
-  const u = new URL(`c/${fecha}-${hh}.html`, location.href);
-  if (E.spot) u.searchParams.set('s', E.spot);
-  return u.toString();
+  // Con un spot elegido, el link va a la página de ese spot, para que la vista previa hable de él
+  return new URL(`c/${fecha}-${hh}${E.spot ? `-${E.spot}` : ''}.html`, location.href).toString();
 }
 let tToast = null;
 function toast(texto) {

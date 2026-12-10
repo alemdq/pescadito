@@ -146,7 +146,7 @@ class Compartir(unittest.TestCase):
         ahora = _t(S.INICIO, 11, 14)
         datos = armar.armar(ahora, S.clima(), S.olas(), S.mareas_dias(), {})
         pags = compartir.paginas(datos, "https://alemdq.github.io/pescadito")
-        self.assertEqual(len(pags), C.DIAS * len(C.FRANJAS))
+        self.assertEqual(len(pags), C.DIAS * len(C.FRANJAS) * (1 + len(datos["spots"])))
         p = pags["2026-10-10-15.html"]
         self.assertIn('<meta property="og:title" content="Sábado 10, a la tarde (15–18 h): ', p)
         self.assertIn('content="https://alemdq.github.io/pescadito/c/2026-10-10-15.html"', p)
@@ -154,6 +154,16 @@ class Compartir(unittest.TestCase):
         # día con olas grandes: la tarjeta dice que no conviene
         self.assertIn("mejor quedarse en casa", pags["2026-10-13-09.html"])
         self.assertIn("olas grandes", pags["2026-10-13-09.html"])
+        # con un spot elegido, la tarjeta habla de ese spot y la web abre en él
+        franja = next(f for f in datos["dias"][1]["franjas"] if f["desde"] == 15)
+        orden = sorted(franja["spots"], key=lambda s: (s["n"], s["raw"]), reverse=True)
+        mejor, otro = orden[0], orden[-1]
+        nombres = {s["id"]: s["nombre"] for s in datos["spots"]}
+        p = pags[f"2026-10-10-15-{otro['id']}.html"]
+        self.assertIn(f"en {nombres[otro['id']]}", p.split('og:title" content="')[1].split('"')[0])
+        self.assertIn(f"location.replace('../?d=2026-10-10&f=15&s={otro['id']}'", p)
+        if mejor["n"] > otro["n"]:
+            self.assertIn(f"Lo mejor en esa franja: {nombres[mejor['id']]}", p)
 
 
 class Calibracion(unittest.TestCase):

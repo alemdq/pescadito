@@ -6,11 +6,11 @@
 <title>Pescadito</title>
 <meta name="robots" content="noindex, nofollow">
 <script>
-// Un link compartido de un día que ya pasó (c/AAAA-MM-DD-HH.html) ya no existe:
-// lleva a la web, que avisa que ese pronóstico ya pasó.
+// Un link compartido de un día que ya pasó (c/AAAA-MM-DD-HH.html o c/AAAA-MM-DD-HH-spot.html)
+// ya no existe: lleva a la web, que avisa que ese pronóstico ya pasó.
 (function () {
-  var m = location.pathname.match(/^(.*?\/)c\/(\d{4}-\d{2}-\d{2})-(\d{2})\.html$/);
-  if (m) location.replace(m[1] + '?d=' + m[2] + '&f=' + Number(m[3]));
+  var m = location.pathname.match(/^(.*?\/)c\/(\d{4}-\d{2}-\d{2})-(\d{2})(?:-([a-z]+))?\.html$/);
+  if (m) location.replace(m[1] + '?d=' + m[2] + '&f=' + Number(m[3]) + (m[4] ? '&s=' + m[4] : ''));
 })();
 </script>
 </head>
